@@ -1,7 +1,14 @@
+using Microsoft.EntityFrameworkCore;
+using PomodoroApp.Data;
+using PomodoroApp.Models;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+
+builder.Services.AddDbContext<AppDbContext>(opt =>
+    opt.UseSqlite(builder.Configuration.GetConnectionString("Default")));
 
 var app = builder.Build();
 
