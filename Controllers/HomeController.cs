@@ -15,7 +15,7 @@ namespace PomodoroApp.Controllers
 
         public IActionResult Index()
         {
-            return View();
+            return RedirectToAction("Index", "Pomodoro");
         }
 
         public IActionResult Privacy()
