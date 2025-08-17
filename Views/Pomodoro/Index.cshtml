@@ -1,42 +1,79 @@
 ﻿@{
     ViewData["Title"] = "Pomodoro";
-    var tasks = (IEnumerable<PomodoroApp.Models.TaskItem>)ViewBag.Tasks;
+    var tasks = (IEnumerable<PomodoroApp.Models.TaskItem>)ViewBag.Tasks ?? Enumerable.Empty<PomodoroApp.Models.TaskItem>();
     var last = (IEnumerable<PomodoroApp.Models.PomodoroSession>)ViewBag.LastSessions ?? Enumerable.Empty<PomodoroApp.Models.PomodoroSession>();
 }
 
-<div class="container mt-4">
-    <h2>Pomodoro</h2>
-    <div class="row">
-        <div class="col-md-6">
-            <label class="form-label">Select Task</label>
-            <select id="taskSelect" class="form-select">
-                @foreach (var t in tasks)
-                {
-                    <option value="@t.Id">@t.Title @(t.IsDone ? "(done)" : "")</option>
-                }
-            </select>
-
-            <label class="form-label mt-3">Minutes</label>
-            <input id="minutes" type="number" class="form-control" value="25" min="1" max="120" />
-
-            <div class="mt-3 d-flex gap-2">
-                <button id="startWork" class="btn btn-primary">Start Work</button>
-                <button id="startBreak" class="btn btn-secondary">Start Break</button>
-                <button id="reset" class="btn btn-outline-danger">Reset</button>
+<div class="row g-4">
+    <!-- Left -->
+    <div class="col-lg-7">
+        <div class="card card-soft p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="mb-0 fw-bold"><i class="bi bi-hourglass-split"></i> Pomodoro</h2>
+                <a asp-controller="Tasks" asp-action="Index" class="btn btn-sm btn-outline-primary btn-pill">
+                    <i class="bi bi-list-task"></i> Manage Tasks
+                </a>
             </div>
 
-            <div class="display-4 mt-4" id="timer">25:00</div>
-            <div class="mt-2" id="statusText"></div>
-        </div>
+            <!-- Quick add -->
+            <form asp-action="QuickAddTask" method="post" class="row g-2 mb-3">
+                <div class="col-9 col-md-10">
+                    <input name="title" class="form-control form-control-lg" placeholder="Hızlı görev ekle..." />
+                </div>
+                <div class="col-3 col-md-2 d-grid">
+                    <button class="btn btn-primary btn-lg btn-pill"><i class="bi bi-plus-lg"></i> Ekle</button>
+                </div>
+            </form>
 
-        <div class="col-md-6">
-            <h5>Recent Sessions (7d)</h5>
-            <ul class="list-group">
-                @foreach (var s in last)
+            <div class="row g-4 align-items-center">
+                <div class="col-md-6 text-center">
+                    <div class="ring mx-auto" id="ring"><div class="time" id="timer">25:00</div></div>
+                    <div class="mt-3 text-muted" id="statusText">Ready</div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Select Task</label>
+                    <select id="taskSelect" class="form-select form-select-lg">
+                        <option value="">— choose a task —</option>
+                        @foreach (var t in tasks)
+                        {
+                            <option value="@t.Id">@t.Title @(t.IsDone ? "✓" : "")</option>
+                        }
+                    </select>
+
+                    <label class="form-label mt-3">Minutes</label>
+                    <input id="minutes" type="number" class="form-control form-control-lg" value="25" min="1" max="120" />
+
+                    <div class="mt-4 d-flex gap-2 flex-wrap">
+                        <button id="startWork" class="btn btn-primary btn-lg btn-pill"><i class="bi bi-play-fill"></i> Start Work</button>
+                        <button id="startBreak" class="btn btn-outline-secondary btn-lg btn-pill"><i class="bi bi-cup-hot"></i> Start Break</button>
+                        <button id="reset" class="btn btn-outline-danger btn-lg btn-pill"><i class="bi bi-arrow-counterclockwise"></i> Reset</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right -->
+    <div class="col-lg-5">
+        <div class="card card-soft p-4">
+            <h5 class="fw-bold mb-3"><i class="bi bi-clock-history"></i> Recent Sessions (7d)</h5>
+            <ul class="list-group list-group-flush">
+                @if (!last.Any())
                 {
-                    <li class="list-group-item">
-                        <strong>@s.Task?.Title</strong> — @s.DurationMinutes min — @s.StartedAt.ToLocalTime()
-                    </li>
+                    <li class="list-group-item">Henüz kayıt yok.</li>
+                }
+                else
+                {
+                    foreach (var s in last)
+                    {
+                        <li class="list-group-item d-flex justify-content-between">
+                            <div>
+                                <div class="fw-semibold">@s.Task?.Title</div>
+                                <small class="text-muted">@s.StartedAt.ToLocalTime()</small>
+                            </div>
+                            <span class="badge rounded-pill text-bg-@(s.IsBreak ? "secondary" : "primary")">@s.DurationMinutes' </span>
+                        </li>
+                    }
                 }
             </ul>
         </div>
@@ -54,32 +91,57 @@
           const s = Math.floor(sec%60).toString().padStart(2,'0');
           return `${m}:${s}`;
         }
+        function setRing(percent){
+          const deg = Math.max(0, Math.min(100, percent)) * 3.6;
+          document.getElementById('ring').style.setProperty('--ring-color', '#0d6efd');
+          document.getElementById('ring').style.background = `conic-gradient(#0d6efd ${deg}deg, #e9ecef 0deg)`;
+        }
 
-        function tick(){
+        function tick(total){
           remaining--;
           document.getElementById('timer').innerText = fmt(remaining);
-          if (remaining <= 0) stopTimer(true);
+          setRing((remaining/total)*100);
+          if(remaining <= 0){ stopTimer(true); }
+        }
+
+        function toast(msg, ok=true){
+          const el = document.getElementById('appToast');
+          document.getElementById('appToastBody').innerText = msg;
+          el.classList.toggle('text-bg-success', ok);
+          el.classList.toggle('text-bg-danger', !ok);
+          bootstrap.Toast.getOrCreateInstance(el).show();
         }
 
         function startTimer(minutes, isBreak){
           if(interval) clearInterval(interval);
-          remaining = minutes * 60;
-          document.getElementById('timer').innerText = fmt(remaining);
 
-          const taskId = document.getElementById('taskSelect').value;
+          const select = document.getElementById('taskSelect');
+          const taskId = select.value;
+          if(!taskId && !isBreak){
+            document.getElementById('statusText').innerText = 'Önce bir görev seç 🙃';
+            toast('Önce bir görev seç', false);
+            return;
+          }
+
+          const total = minutes * 60;
+          remaining = total;
+          document.getElementById('timer').innerText = fmt(remaining);
+          setRing(100);
+
           fetch('@Url.Action("Start", "Pomodoro")', {
             method:'POST',
             headers:{ 'Content-Type':'application/x-www-form-urlencoded' },
             body:`taskId=${taskId}&minutes=${minutes}&isBreak=${isBreak}`
           })
-          .then(r=>r.json())
+          .then(r=>r.ok ? r.json() : Promise.reject())
           .then(d=>{
             if(d.ok){
               currentSessionId = d.sessionId;
               document.getElementById('statusText').innerText = isBreak ? 'Break started' : 'Work started';
-              interval = setInterval(tick, 1000);
+              interval = setInterval(()=>tick(total), 1000);
             }
-          });
+          })
+          .catch(()=> toast('Başlatılamadı', false));
         }
 
         function stopTimer(autoComplete=false){
@@ -91,10 +153,13 @@
               body:`sessionId=${currentSessionId}`
             }).then(()=> {
               document.getElementById('statusText').innerText = 'Completed!';
+              toast('Seans tamamlandı ✔️');
               currentSessionId = null;
+              setRing(0);
             });
           } else {
             document.getElementById('statusText').innerText = 'Stopped.';
+            setRing(0);
             currentSessionId = null;
           }
         }
@@ -103,14 +168,13 @@
           const m = parseInt(document.getElementById('minutes').value || '25');
           startTimer(m, false);
         });
-        document.getElementById('startBreak').addEventListener('click', ()=>{
-          startTimer(5, true);
-        });
+        document.getElementById('startBreak').addEventListener('click', ()=> startTimer(5, true));
         document.getElementById('reset').addEventListener('click', ()=>{
           stopTimer(false);
           const m = parseInt(document.getElementById('minutes').value || '25');
           remaining = m*60;
           document.getElementById('timer').innerText = fmt(remaining);
+          setRing(100);
         });
     </script>
 }
