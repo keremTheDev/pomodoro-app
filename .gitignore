@@ -1,0 +1,55 @@
+## Build sonuçlarý
+bin/
+obj/
+out/
+Debug/
+Release/
+
+## Rider / VS Code / VS özel dosyalarý
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+## Logs
+*.log
+logs/
+
+## SQLite DB (opsiyonel: veritabanýný repo’da tutmak istemiyorsan)
+*.db
+*.db-shm
+*.db-wal
+
+## Paketler
+*.nupkg
+*.snupkg
+packages/
+# Paketler restore edilebildiði için ignore
+*.dll
+*.exe
+
+## Publish çýktýlarý
+wwwroot/dist/
+dist/
+publish/
+*.publishsettings
+
+## Gizli dosyalar
+appsettings.Development.json
+appsettings.Local.json
+appsettings.*.local.json
+
+# JetBrains Rider
+.idea/
+*.iml
+
+# macOS / Linux çöp dosyalarý
+.DS_Store
+Thumbs.db
+
+# Node (eðer frontend eklediysen)
+node_modules/
+npm-debug.log
+yarn-error.log

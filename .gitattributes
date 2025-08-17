@@ -1,0 +1,58 @@
+# Auto detect text files and perform LF normalization
+* text=auto
+
+# Visual Studio files
+*.cs text diff=csharp
+*.vb text
+*.fs text
+*.sql text
+*.xml text
+*.xaml text
+*.config text
+*.json text
+*.yaml text
+*.yml text
+*.md text
+*.ps1 text
+*.cmd text
+*.bat text
+*.sh text
+
+# Images (treat as binary)
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.gif binary
+*.ico binary
+*.svg binary
+
+# Fonts
+*.ttf binary
+*.woff binary
+*.woff2 binary
+*.eot binary
+
+# Office docs
+*.doc binary
+*.docx binary
+*.ppt binary
+*.pptx binary
+*.xls binary
+*.xlsx binary
+
+# Archives
+*.zip binary
+*.tar binary
+*.gz binary
+*.7z binary
+*.rar binary
+
+# Solution & project files
+*.sln text eol=crlf
+*.csproj text eol=crlf
+*.vbproj text eol=crlf
+*.fsproj text eol=crlf
+*.dbproj text eol=crlf
+
+# Ensure consistent line endings for shell scripts
+*.sh text eol=lf
