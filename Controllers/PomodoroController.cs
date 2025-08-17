@@ -46,6 +46,15 @@ namespace PomodoroApp.Controllers
         }
 
         [HttpPost]
+        public async Task<IActionResult> QuickAddTask(string title)
+        {
+            if (string.IsNullOrWhiteSpace(title)) return RedirectToAction(nameof(Index));
+            _db.Tasks.Add(new PomodoroApp.Models.TaskItem { Title = title });
+            await _db.SaveChangesAsync();
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpPost]
         public async Task<IActionResult> Complete(int sessionId)
         {
             var s = await _db.PomodoroSessions.FindAsync(sessionId);
