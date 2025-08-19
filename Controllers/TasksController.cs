@@ -6,10 +6,13 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using PomodoroApp.Data;
+using PomodoroApp.Filters;
 using PomodoroApp.Models;
+using PomodoroApp.Services;
 
 namespace PomodoroApp.Controllers
 {
+    [Authorize]
     public class TasksController : Controller
     {
         private readonly AppDbContext _context;
@@ -22,7 +25,12 @@ namespace PomodoroApp.Controllers
         // GET: Tasks
         public async Task<IActionResult> Index()
         {
-            return View(await _context.Tasks.ToListAsync());
+            var userId = HttpContext.GetCurrentUserId();
+            return View(await _context.Tasks
+                .Where(t => t.UserId == userId || t.UserId == null)
+                .OrderBy(t => t.IsDone)
+                .ThenBy(t => t.Title)
+                .ToListAsync());
         }
 
         // GET: Tasks/Details/5
@@ -58,6 +66,9 @@ namespace PomodoroApp.Controllers
         {
             if (ModelState.IsValid)
             {
+                // Kullanıcı ID'sini otomatik ekle
+                taskItem.UserId = HttpContext.GetCurrentUserId();
+                
                 _context.Add(taskItem);
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));

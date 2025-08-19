@@ -1,9 +1,12 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PomodoroApp.Data;
+using PomodoroApp.Filters;
+using PomodoroApp.Services;
 
 namespace PomodoroApp.Controllers
 {
+    [Authorize]
     public class PomodoroController : Controller
     {
         private readonly AppDbContext _db;
@@ -11,7 +14,10 @@ namespace PomodoroApp.Controllers
 
         public async Task<IActionResult> Index()
         {
+            var userId = HttpContext.GetCurrentUserId();
+            
             ViewBag.Tasks = await _db.Tasks
+                .Where(t => t.UserId == userId || t.UserId == null)
                 .OrderBy(t => t.IsDone).ThenBy(t => t.Title)
                 .ToListAsync();
 
@@ -19,6 +25,7 @@ namespace PomodoroApp.Controllers
             ViewBag.LastSessions = await _db.PomodoroSessions
                 .Include(p => p.Task)
                 .Where(p => p.CompletedAt != null && p.StartedAt >= since && !p.IsBreak)
+                .Where(p => p.Task.UserId == userId || p.Task.UserId == null)
                 .OrderByDescending(p => p.StartedAt)
                 .Take(10)
                 .ToListAsync();
@@ -49,7 +56,10 @@ namespace PomodoroApp.Controllers
         public async Task<IActionResult> QuickAddTask(string title)
         {
             if (string.IsNullOrWhiteSpace(title)) return RedirectToAction(nameof(Index));
-            _db.Tasks.Add(new PomodoroApp.Models.TaskItem { Title = title });
+            _db.Tasks.Add(new PomodoroApp.Models.TaskItem { 
+                Title = title,
+                UserId = HttpContext.GetCurrentUserId()
+            });
             await _db.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
