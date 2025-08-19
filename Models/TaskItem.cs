@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace PomodoroApp.Models
 {
@@ -14,5 +15,10 @@ namespace PomodoroApp.Models
 
         public bool IsDone { get; set; }
         public int? TargetPomodoros { get; set; }  // optional hedef
+
+        // Kullanıcı ilişkisi
+        public int? UserId { get; set; }
+        [ForeignKey(nameof(UserId))]
+        public UserAccount? User { get; set; }
     }
 }
